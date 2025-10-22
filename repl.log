@@ -1,0 +1,7 @@
+
+> pokedex@1.0.0 dev
+> npx tsc && node dist/main.js
+
+POKEDEX: Your command was: charmander
+POKEDEX: Your command was: pikachu
+POKEDEX: 
