@@ -1,5 +1,6 @@
 import { commandExit } from "./commandExit.js";
 import { commandHelp } from "./commandHelp.js";
+import { commandMap } from "./commandMap.js"
 import { CLICommand } from "./state.js";
 
 
