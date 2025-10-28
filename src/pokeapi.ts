@@ -1,14 +1,19 @@
-import { stringify } from "querystring";
+import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
     private static readonly baseURL = "https://pokeapi.co/api/v2/location-area/";
 
+    #locationAreaCache = new Cache(1000 * 60 * 5); // 5 minutes
     constructor() {}
 
     async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
         const activeURL = pageURL ?? PokeAPI.baseURL;
         if (!activeURL) {
             throw new Error("An invalid location URL was provided.");
+        }
+        const alreadyCached = this.#locationAreaCache.get<Promise<ShallowLocations>>(activeURL);
+        if (alreadyCached) {
+            return alreadyCached;
         }
         try {
             const response = await fetch(activeURL);
@@ -20,10 +25,13 @@ export class PokeAPI {
                                   results: Array<{name: string}>};
             const data = await response.json() as fetchResponse;
             //console.log(data);
-            return {next: data.next,
-                    previous: data.previous,
-                    names: data.results.map(result => result.name),
-            } as ShallowLocations
+            const locationAreaPromise = {
+                next: data.next, 
+                previous: data.previous,                          
+                names: data.results.map(result => result.name),
+            } as ShallowLocations;
+            this.#locationAreaCache.add(activeURL, locationAreaPromise);
+            return locationAreaPromise
         } catch (error) {
             console.log(`Error fetching locations from URL: ${activeURL}`);
             console.log(`  Error was: ${error}`);
