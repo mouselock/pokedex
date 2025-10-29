@@ -16,7 +16,7 @@ export async function startREPL(state: State) {
             if (tokens[0] in state.commands) {
                 try {
                     const callback = state.commands[tokens[0]].callback;
-                    await callback(state);   
+                    await callback(state, ...tokens.slice(1));   
                 } catch (error) {
                     console.log(`Encountered an error running ${state.commands[tokens[0]].name}:`);
                     console.log(`${error}`)

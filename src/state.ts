@@ -4,13 +4,14 @@ import { commandExit } from "./commandExit.js";
 import { commandHelp } from "./commandHelp.js";
 import { commandMap } from "./commandMap.js";
 import { commandMapB } from "./commandMapB.js";
+import { commandExplore } from "./commandExplore.js";
 
 import { PokeAPI } from "./pokeapi.js";
 
 export type CLICommand = {
   name: string;
   description: string;
-  callback: (state: State) => Promise<void>;
+  callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
 export type State = {
@@ -43,6 +44,11 @@ export function initState(): State {
                 name: "mapb",
                 description: "Lists the previous 20 areas available on the pokedex",
                 callback: commandMapB,
+            },
+            explore: {
+                name: "explore",
+                description: "Lists all Pokémon in a given location area",
+                callback: commandExplore,
             }
             // can add more commands here
           },

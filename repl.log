@@ -2,6 +2,15 @@
 > pokedex@1.0.0 dev
 > npx tsc && node dist/main.js
 
-POKEDEX: Your command was: charmander
-POKEDEX: Your command was: pikachu
-POKEDEX: 
+POKEDEX: Found Pokemon:
+ - tentacool
+ - tentacruel
+ - magikarp
+ - gyarados
+ - remoraid
+ - octillery
+ - wingull
+ - pelipper
+ - shellos
+ - gastrodon
+POKEDEX: Closing the Pokedex... Goodbye!

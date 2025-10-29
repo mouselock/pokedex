@@ -4,13 +4,13 @@ export class PokeAPI {
     private static readonly baseURL = "https://pokeapi.co/api/v2/location-area/";
 
     #locationAreaCache = new Cache(1000 * 60 * 5); // 5 minutes
+    #locationPokemonCache = new Cache(1000 * 60 * 5); // 5 minutes
     constructor() {}
 
     async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
         const activeURL = pageURL ?? PokeAPI.baseURL;
-        if (!activeURL) {
-            throw new Error("An invalid location URL was provided.");
-        }
+        if (!activeURL) { throw new Error("An invalid location URL was provided."); }
+
         const alreadyCached = this.#locationAreaCache.get<Promise<ShallowLocations>>(activeURL);
         if (alreadyCached) {
             return alreadyCached;
@@ -24,7 +24,6 @@ export class PokeAPI {
                                   previous: string | null,
                                   results: Array<{name: string}>};
             const data = await response.json() as fetchResponse;
-            //console.log(data);
             const locationAreaPromise = {
                 next: data.next, 
                 previous: data.previous,                          
@@ -40,7 +39,30 @@ export class PokeAPI {
     }
 
     async fetchLocation(locationName: string): Promise<Location> {
-        throw new Error("Not implemented yet.");
+        const activeURL = `${PokeAPI.baseURL}${locationName}/`;
+        if (!locationName) { throw new Error("No valid location name was provided."); }
+
+        const alreadyCached = this.#locationPokemonCache.get<Promise<Location>>(locationName);
+        if (alreadyCached) { return alreadyCached;}
+        try {
+            const response = await fetch(activeURL);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            type fetchResponse = {name: string,
+                                  pokemon_encounters: Array<{pokemon: {name: string, url: string}}>};
+            const data = await response.json() as fetchResponse;
+            const locationPokemon = {
+                name: data.name,
+                pokemon: data.pokemon_encounters.map(entry => entry.pokemon.name), 
+            } as Location;
+            this.#locationPokemonCache.add(locationName, locationPokemon);
+            return locationPokemon;
+        } catch (error) {
+            console.log(`Error fetching list of pokemon from location ${locationName}`);
+            console.log(`  Error was: ${error}`);
+            throw new Error(`Failed to fetch list of pokemon from ${locationName}.`);
+        } 
     }
 }
 
@@ -51,6 +73,7 @@ export type ShallowLocations = {
 };
 
 export type Location = {
-
+    name: string;
+    pokemon: Array<string>;
 };
 
