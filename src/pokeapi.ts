@@ -85,7 +85,7 @@ export class PokeAPI {
                 height: number;
                 weight: number;
                 stats: Array<{base_stat: number, stat : {name: string}}>;
-                types: Array<{type: {name: string}}>;
+                types: Array<{type: {name: string, url: string}}>;
             };
             const data = await response.json() as fetchResponse;
             const expFraction = data.base_experience / PokeAPI.maximumPokemonXP;
@@ -97,7 +97,7 @@ export class PokeAPI {
                 height: data.height,
                 weight: data.weight,
                 stats: data.stats.map(stat => ({name: stat.stat.name, value: stat.base_stat})),
-                types: data.types.map(types => types.type.name ),
+                types: data.types.map(pokemon => (pokemon.type.name)) as Array<string>,
             } as Pokemon;
             this.#pokemonCache.add(pokemonName, caughtPokemon);
             return caughtPokemon;

@@ -1,5 +1,6 @@
 import { State } from "./state.js";
 import { PokeAPI } from "./pokeapi.js";
+import { type Pokemon } from "./pokeapi.js"
 
 export async function commandCatch(state: State, ...args: string[]): Promise<void> {
     const pokemonName = args[0];
@@ -17,7 +18,8 @@ export async function commandCatch(state: State, ...args: string[]): Promise<voi
     const wasCaught = checkCatch(response.xp);
     if (wasCaught) {
         console.log(`${pokemonName} was caught!`);
-        if (state.pokedex && !state.pokedex[pokemonName]) {
+        if (!(pokemonName in state.pokedex)) {
+            console.log(`Adding ${pokemonName} to Pokedex.`)
             state.pokedex[pokemonName] = response;
         }
     } else {
