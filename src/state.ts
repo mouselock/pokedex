@@ -7,6 +7,7 @@ import { commandMapB } from "./commandMapB.js";
 import { commandExplore } from "./commandExplore.js";
 import { commandCatch } from "./commandCatch.js";
 import { commandInspect } from "./commandInspect.js";
+import { commandPokedex } from "./commandPokedex.js";
 
 import { PokeAPI } from "./pokeapi.js";
 import { type Pokemon } from "./pokeapi.js";
@@ -63,6 +64,11 @@ export function initState(): State {
                 name: "inspect",
                 description: "Inspect the Pokedex for an already caught pokemon",
                 callback: commandInspect,
+            },
+            pokedex: {
+                name: "pokedex",
+                description: "Outputs the Pokemon available in your pokedex",
+                callback: commandPokedex, 
             }
             // can add more commands here
           },
