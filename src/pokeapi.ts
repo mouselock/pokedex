@@ -2,10 +2,14 @@ import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
     private static readonly baseURL = "https://pokeapi.co/api/v2/location-area/";
+    private static readonly pokemonURL = "https://pokeapi.co/api/v2/pokemon/";
+    public static readonly maximumPokemonXP = 608;
 
     #locationAreaCache = new Cache(1000 * 60 * 5); // 5 minutes
     #locationPokemonCache = new Cache(1000 * 60 * 5); // 5 minutes
+    #pokemonCache = new Cache(1000 * 60 * 5); // 10 minutes
     constructor() {}
+
 
     async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
         const activeURL = pageURL ?? PokeAPI.baseURL;
@@ -64,6 +68,45 @@ export class PokeAPI {
             throw new Error(`Failed to fetch list of pokemon from ${locationName}.`);
         } 
     }
+
+    async catchPokemon(pokemonName: string): Promise<Pokemon> {
+        const activeURL = `${PokeAPI.pokemonURL}${pokemonName}/`;
+        if (!pokemonName) { throw new Error("No valid pokemon name was provided."); }
+        const alreadyCached = this.#pokemonCache.get<Promise<Pokemon>>(pokemonName);
+        if (alreadyCached) {  return alreadyCached; }
+        try {
+            const response = await fetch(activeURL);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            type fetchResponse = {
+                name: string;
+                base_experience: number;
+                height: number;
+                weight: number;
+                stats: Array<{base_stat: number, stat : {name: string}}>;
+                types: Array<{type: {name: string}}>;
+            };
+            const data = await response.json() as fetchResponse;
+            const expFraction = data.base_experience / PokeAPI.maximumPokemonXP;
+            const wasCaught = Math.random() < (1.01 - Math.max(expFraction, 1)) ? true : false;
+            const caughtPokemon = {
+                name: data.name,
+                xp: data.base_experience,
+                caughtBefore: wasCaught,
+                height: data.height,
+                weight: data.weight,
+                stats: data.stats.map(stat => ({name: stat.stat.name, value: stat.base_stat})),
+                types: data.types.map(types => types.type.name ),
+            } as Pokemon;
+            this.#pokemonCache.add(pokemonName, caughtPokemon);
+            return caughtPokemon;
+        } catch (error) {
+            console.log(`Error trying to catch the pokemon ${pokemonName}`);
+            console.log(`  Error was: ${error}`);
+            throw new Error(`Failed during catch attempt of pokemon named ${pokemonName}`);
+        }
+    }
 }
 
 export type ShallowLocations = {
@@ -76,4 +119,15 @@ export type Location = {
     name: string;
     pokemon: Array<string>;
 };
+
+
+export type Pokemon = {
+    name: string;
+    xp: number;
+    height: number;
+    weight: number;
+    stats: Array<{name: string, value: number}>;
+    types: Array<string>;
+
+}
 

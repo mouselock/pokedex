@@ -7,6 +7,8 @@ import { commandMapB } from "./commandMapB.js";
 import { commandExplore } from "./commandExplore.js";
 
 import { PokeAPI } from "./pokeapi.js";
+import { type Pokemon } from "./pokeapi.js";
+import { commandCatch } from "./commandCatch.js";
 
 export type CLICommand = {
   name: string;
@@ -20,6 +22,7 @@ export type State = {
     pokeAPI: PokeAPI;
     nextLocationURL?: string;
     prevLocationsURL?: string;
+    pokedex?: Record<string, Pokemon>;
 }
 
 export function initState(): State {
@@ -49,6 +52,11 @@ export function initState(): State {
                 name: "explore",
                 description: "Lists all Pokémon in a given location area",
                 callback: commandExplore,
+            },
+            catch: {
+                name: "catch",
+                description: "Attempts to throw a pokeball at a named pokemon and catch it",
+                callback: commandCatch,
             }
             // can add more commands here
           },
